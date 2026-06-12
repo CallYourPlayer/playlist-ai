@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8" />
+  <title>AI Playlist Generator</title>
+  <style>
+    
+	body {
+	  font-family: Arial, sans-serif;
+	  background: #f4f6f8;
+	  margin: 0;
+	}
+
+	.container {
+	  max-width: 700px;
+	  margin: 50px auto;
+	  padding: 20px;
+	}
+
+	h1 {
+	  text-align: center;
+	}
+
+	.card {
+	  background: white;
+	  padding: 25px;
+	  border-radius: 12px;
+	  box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+	}
+
+	textarea {
+	  width: 100%;
+	  height: 90px;
+	  padding: 10px;
+	  margin-top: 10px;
+	  border-radius: 8px;
+	  border: 1px solid #ccc;
+	  font-size: 14px;
+	}
+	
+	.genres {
+	  display: grid;
+	  grid-template-columns: repeat(2, 1fr);
+	  gap: 10px;
+	  margin: 15px 0;
+	}
+	
+	button {
+	  width: 100%;
+	  padding: 12px;
+	  background: #4CAF50;
+	  color: white;
+	  font-size: 16px;
+	  border: none;
+	  border-radius: 8px;
+	  cursor: pointer;
+	}
+
+	button:hover {
+	  background: #45a049;
+	}
+
+	button:disabled {
+	  background: #aaa;
+	  cursor: not-allowed;
+	}
+
+    .track { display: flex; gap: 10px; margin: 15px 0; }
+    img { width: 80px; height: 80px; object-fit: cover; }
+	
+	.loading {
+	  text-align: center;
+	  margin-top: 20px;
+	  display: none;
+	}
+
+	.spinner {
+	  width: 30px;
+	  height: 30px;
+	  border: 4px solid #ccc;
+	  border-top: 4px solid #333;
+	  border-radius: 50%;
+	  animation: spin 1s linear infinite;
+	  margin: 20px auto;
+	}
+
+	@keyframes spin {
+	  100% { transform: rotate(360deg); }
+	}
+	
+	
+	.subtitle {
+	  text-align: center;
+	  color: #666;
+	}
+
+  </style>
+</head>
+
+<body>
+
+<div class="container">
+  <h1>🎧 AI Playlist Generator</h1>
+
+	<p class="subtitle">
+	  Scrivi che tipo di musica vuoi, e ti generiamo una playlist perfetta 🎶
+	</p>
+
+	  <div class="card">
+	  <textarea id="prompt" placeholder="Es. Musica per correre al mattino"></textarea>
+	  
+	  <h3>Generi preferiti</h3>
+
+	  <label><input type="checkbox" name="genre" value="electronic"> Electronic</label><br>
+	  <label><input type="checkbox" name="genre" value="pop"> Pop</label><br>
+	  <label><input type="checkbox" name="genre" value="rock"> Rock</label><br>
+	  <label><input type="checkbox" name="genre" value="indie"> Indie</label><br>
+	  <label><input type="checkbox" name="genre" value="dance"> Dance</label><br>
+	  <label><input type="checkbox" name="genre" value="hip-hop"> Hip‑hop</label><br>
+
+	  <br />
+	  <button id="generateBtn" onclick="generate()">Genera playlist</button>
+		
+	  <div id="loading" class="loading">
+	    <div class="spinner"></div>
+	    Sto cercando la playlist perfetta...
+	  </div>
+
+	<h2 id="status"></h2>
+	<div id="playlist"></div>
+	  
+	  
+	<div style="text-align: center; margin-top: 20px;">
+	  <a href="/playlists">📂 Vedi le tue playlist</a>
+	</div>
+
+  </div>
+</div>
+
+<script>
+async function generate() {
+  const prompt = document.getElementById("prompt").value;
+  const status = document.getElementById("status");
+  const loading = document.getElementById("loading");
+  const button = document.getElementById("generateBtn");
+  
+  
+if (!prompt.trim()) {
+  status.textContent = "Inserisci un prompt prima di generare!";
+  return;
+}
+
+  // ✅ UI stato loading
+  loading.style.display = "block";
+  button.disabled = true;
+  button.textContent = "Generazione...";
+
+  try {
+    const response = await fetch("/playlist/generate", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ prompt })
+    });
+
+    const data = await response.json();
+
+    // ✅ redirect finale
+    window.location.href = `/playlist/${data.id}`;
+
+  } catch (error) {
+    // ✅ fallback error handling
+    status.textContent = "❌ Errore durante la generazione";
+    console.error(error);
+
+    loading.style.display = "none";
+    button.disabled = false;
+    button.textContent = "Genera playlist";
+  }
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,40 @@
+require "net/http"
+require "json"
+
+module Spotify
+  class RecommendationsService
+    SPOTIFY_RECOMMENDATIONS_URL = "https://api.spotify.com/v1/recommendations"
+
+    def initialize(ai_params)
+      @ai_params = ai_params
+    end
+
+    def call
+      token = Spotify::AuthService.access_token
+
+      uri = URI(SPOTIFY_RECOMMENDATIONS_URL)
+      uri.query = URI.encode_www_form(spotify_params)
+
+      request = Net::HTTP::Get.new(uri)
+      request["Authorization"] = "Bearer #{token}"
+
+      response = Net::HTTP.start(uri.host, uri.port, use_ssl: true) do |http|
+        http.request(request)
+      end
+
+      JSON.parse(response.body)["tracks"]
+    end
+
+    private
+
+    def spotify_params
+      {
+        seed_genres: @ai_params["genres"].first(2).join(","), # max 2
+        min_tempo:  @ai_params["tempo"]["min"],
+        max_tempo:  @ai_params["tempo"]["max"],
+        target_valence: @ai_params["valence"],
+        limit: 10
+      }
+    end
+  end
+end

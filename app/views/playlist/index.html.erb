@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Le tue playlist</title>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f6f8;
+      margin: 0;
+    }
+
+    .container {
+      max-width: 800px;
+      margin: 40px auto;
+      padding: 20px;
+    }
+
+    h1 {
+      text-align: center;
+    }
+
+    .playlist-card {
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      margin-bottom: 15px;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+      transition: transform 0.2s;
+    }
+
+    .playlist-card:hover {
+      transform: translateY(-3px);
+    }
+
+    .playlist-title {
+      font-weight: bold;
+      margin-bottom: 5px;
+    }
+
+    .playlist-meta {
+      color: #666;
+      font-size: 14px;
+    }
+
+    a.button {
+      display: inline-block;
+      margin-top: 10px;
+      padding: 8px 12px;
+      background: #4CAF50;
+      color: white;
+      text-decoration: none;
+      border-radius: 6px;
+    }
+
+    a.button:hover {
+      background: #45a049;
+    }
+
+    .top-actions {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="container">
+  <h1>🎶 Le tue playlist</h1>
+
+  <div class="top-actions">
+    <%= link_to "➕ Nuova playlist", root_path, class: "button" %>
+  </div>
+
+  <% if @playlists.any? %>
+    <% @playlists.each do |playlist| %>
+      <div class="playlist-card">
+
+        <div class="playlist-title">
+          <%= playlist.prompt %>
+        </div>
+
+        <div class="playlist-meta">
+          <%= playlist.tracks.size %> tracce •
+          <%= playlist.created_at.strftime("%d/%m/%Y %H:%M") %>
+        </div>
+
+        <%= link_to "Apri playlist", playlist_path(playlist), class: "button" %>
+
+      </div>
+    <% end %>
+  <% else %>
+    <p>Nessuna playlist ancora creata.</p>
+  <% end %>
+
+</div>
+
+</body>
+</html>
